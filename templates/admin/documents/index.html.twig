@@ -19,7 +19,7 @@
                     {% for document in documents %}
                         <tr>
                             <td data-label="Libellé">{{ document.label }}</td>
-                            <td data-label="Fichier"><a href="{{ path('app_document_download', {id: document.id}) }}">{{ document.originalName }}</a></td>
+                            <td data-label="Fichier"><a href="{{ path('app_document_download', {id: document.id}) }}"{% if document.opensInBrowser %} target="_blank" rel="noopener" title="S’ouvre dans un nouvel onglet"{% endif %}>{{ document.originalName }}</a></td>
                             <td data-label="Ordre">{{ document.position }}</td>
                             <td data-label="Visibilité">{{ document.visible ? 'Visible' : 'Masqué' }}</td>
                             <td data-label="Actions">
