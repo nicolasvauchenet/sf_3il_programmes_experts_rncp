@@ -9,6 +9,9 @@ RUN apt update && apt install -y \
     && docker-php-ext-install pdo_sqlite zip \
     && rm -rf /var/lib/apt/lists/*
 
+# Documents de promotion : 20 Mo par fichier (voir PromotionDocumentType). PHP limite sinon à 2 Mo.
+RUN printf 'upload_max_filesize = 20M\npost_max_size = 25M\n' > "$PHP_INI_DIR/conf.d/uploads.ini"
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
