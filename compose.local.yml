@@ -1,0 +1,18 @@
+# Installation locale (poste Windows ou Mac) avec Docker Desktop.
+# Utilisé par scripts/install-local.ps1 et scripts/install-local.sh.
+# Ne pas utiliser en production : voir compose.yml et documentation/mep-manuelle.md.
+name: refrncp-local
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+        container_name: refrncp_local
+        restart: unless-stopped
+        env_file:
+            - .env.docker.local
+        ports:
+            - "${REFRNCP_PORT:-8080}:80"
+        volumes:
+            - ./data:/app/data

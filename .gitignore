@@ -4,6 +4,8 @@
 programmes-experts-rncp.crt
 programmes-experts-rncp.key
 .env.docker.prod
+.env.docker.local
+/var/backups/
 .agents/
 /data/*.db
 /data/*.db-*
