@@ -71,6 +71,10 @@ final class DocumentsControllerTest extends WebTestCase
             self::assertFalse($document->visible);
             $client->request('GET', '/documents/'.$id);
             self::assertResponseIsSuccessful();
+            self::assertStringStartsWith('inline', (string) $client->getResponse()->headers->get('Content-Disposition'));
+            $client->request('GET', '/administration/referentiels');
+            self::assertResponseIsSuccessful();
+            self::assertAnySelectorTextContains('th', 'Documents');
 
             $client->loginUser($reader);
             $client->request('GET', '/documents/'.$id);

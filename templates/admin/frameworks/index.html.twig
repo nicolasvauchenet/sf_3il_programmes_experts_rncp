@@ -46,6 +46,7 @@
                             <th>Taille</th>
                             <th>Modification</th>
                             <th class="text-center">BDD</th>
+                            <th class="text-center">Documents</th>
                             <th class="admin-users-actions-heading">&nbsp;</th>
                         </tr>
                     </thead>
@@ -69,6 +70,15 @@
                                         <span class="admin-status active">Importé</span>
                                     {% else %}
                                         <span class="admin-status pending">Absent</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Documents" class="text-center">
+                                    {% if dataset.documents is null %}
+                                        -
+                                    {% else %}
+                                        <a href="{{ path('app_admin_documents_index', {promotionId: dataset.promotionId}) }}" title="{{ dataset.documents.visible }} visible{{ dataset.documents.visible > 1 ? 's' }} dans le Résumé sur {{ dataset.documents.total }} document{{ dataset.documents.total > 1 ? 's' }}">
+                                            {{ dataset.documents.visible }} / {{ dataset.documents.total }}
+                                        </a>
                                     {% endif %}
                                 </td>
                                 <td data-label="Actions" class="admin-users-actions-cell">
@@ -112,7 +122,7 @@
                             </tr>
                         {% else %}
                             <tr>
-                                <td colspan="6">Aucun dossier JSON ni référentiel importé</td>
+                                <td colspan="7">Aucun dossier JSON ni référentiel importé</td>
                             </tr>
                         {% endfor %}
                     </tbody>
