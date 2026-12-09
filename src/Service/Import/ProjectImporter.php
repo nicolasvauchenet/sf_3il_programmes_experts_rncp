@@ -45,6 +45,7 @@ final readonly class ProjectImporter
     {
         $result = [];
         $frameworkCode = (string)($promotion->getFramework()?->getCode() ?? '');
+        $listedCodes = [];
 
         foreach (($structure['projects'] ?? []) as $index => $row) {
             if (!is_array($row)) {
@@ -52,6 +53,9 @@ final readonly class ProjectImporter
             }
 
             $code = $this->codeNormalizer->normalize((string)($row['code'] ?? ''));
+            if ($code !== '') {
+                $listedCodes[$code] = true;
+            }
             $blockCode = $this->codeNormalizer->normalizeBlockCode((string)($row['blockCode'] ?? $row['blocCode'] ?? ''));
 
             if ($code === '' || $blockCode === '' || !isset($blocks[$blockCode])) {
@@ -104,7 +108,30 @@ final readonly class ProjectImporter
             $result[$code] = $project;
         }
 
+        if (is_array($structure['projects'] ?? null)) {
+            $this->removeUnlistedProjects($promotion, $listedCodes, $report);
+        }
+
         return $result;
+    }
+
+    /**
+     * Supprime les projets de la promotion qui ne figurent plus dans structure.json,
+     * par exemple après la fusion de plusieurs projets en un seul.
+     *
+     * @param array<string, true> $listedCodes
+     */
+    private function removeUnlistedProjects(Promotion $promotion, array $listedCodes, ImportReport $report): void
+    {
+        foreach ($promotion->getProjects()->toArray() as $project) {
+            if (isset($listedCodes[(string)$project->getCode()])) {
+                continue;
+            }
+
+            $promotion->getProjects()->removeElement($project);
+            $this->removeProject($project);
+            $report->markDeleted('projects');
+        }
     }
 
     private function removeProject(Project $project): void

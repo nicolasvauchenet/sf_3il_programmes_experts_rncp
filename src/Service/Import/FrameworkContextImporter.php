@@ -54,7 +54,14 @@ final readonly class FrameworkContextImporter
         }
 
         $framework->setTitle($programTitle !== '' ? $programTitle : $frameworkCode);
-        $framework->setLevel($this->defaultFrameworkLevel);
+        // Niveau RNCP : celui de meta.level s'il est fourni ; sinon on conserve le niveau déjà enregistré
+        // (un import ne doit pas écraser une correction faite en base), et le défaut pour un nouveau titre.
+        $metaLevel = filter_var($meta['level'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 8]]);
+        if ($metaLevel !== false) {
+            $framework->setLevel($metaLevel);
+        } elseif ($isNewFramework) {
+            $framework->setLevel($this->defaultFrameworkLevel);
+        }
         $framework->setStartAt($startAt);
         $framework->setEndAt($endAt);
 
