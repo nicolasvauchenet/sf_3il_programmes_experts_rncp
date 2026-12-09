@@ -8,6 +8,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 class PromotionDocument
 {
+    /** Formats que le navigateur affiche lui-même : ils s'ouvrent dans un nouvel onglet, les autres se téléchargent. */
+    public const BROWSER_EXTENSIONS = ['pdf', 'html'];
+
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     public ?int $id = null;
 
@@ -31,4 +34,14 @@ class PromotionDocument
 
     #[ORM\Column]
     public bool $visible = true;
+
+    public function extension(): string
+    {
+        return strtolower(pathinfo($this->filename, PATHINFO_EXTENSION));
+    }
+
+    public function opensInBrowser(): bool
+    {
+        return in_array($this->extension(), self::BROWSER_EXTENSIONS, true);
+    }
 }

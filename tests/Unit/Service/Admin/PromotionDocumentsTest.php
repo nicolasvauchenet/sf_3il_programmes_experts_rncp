@@ -11,6 +11,7 @@ use Doctrine\ORM\{EntityManagerInterface, EntityRepository};
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\File\File;
 
 final class PromotionDocumentsTest extends TestCase
 {
@@ -43,6 +44,34 @@ final class PromotionDocumentsTest extends TestCase
             self::assertFileDoesNotExist($storage->path($storedDocument->filename));
             self::assertFileExists($source);
         } finally { $filesystem->remove($root); }
+    }
+
+    public function testStorageAcceptsPptxAndHtmlButRejectsOtherFormats(): void
+    {
+        $root = sys_get_temp_dir().'/documents-'.bin2hex(random_bytes(6));
+        $filesystem = new Filesystem();
+        $filesystem->mkdir($root);
+        try {
+            $storage = new PromotionDocumentStorage($root.'/documents');
+            foreach (['histoire.pptx' => "PK", 'visite.html' => '<!DOCTYPE html>'] as $name => $content) {
+                file_put_contents($root.'/'.$name, $content);
+                $stored = $storage->store(new File($root.'/'.$name));
+                self::assertStringEndsWith('.'.pathinfo($name, PATHINFO_EXTENSION), $stored);
+                self::assertSame($content, file_get_contents($storage->path($stored)));
+            }
+            file_put_contents($root.'/script.php', '<?php');
+            $this->expectException(\InvalidArgumentException::class);
+            $storage->store(new File($root.'/script.php'));
+        } finally { $filesystem->remove($root); }
+    }
+
+    public function testOnlyPdfAndHtmlOpenInBrowser(): void
+    {
+        $document = new PromotionDocument();
+        foreach (['a.pdf' => true, 'a.HTML' => true, 'a.xlsx' => false, 'a.pptx' => false] as $filename => $expected) {
+            $document->filename = $filename;
+            self::assertSame($expected, $document->opensInBrowser(), $filename);
+        }
     }
 
     public function testStorageRejectsTraversal(): void

@@ -2,8 +2,10 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\PromotionDocument;
 use App\Service\Admin\PromotionJsonArchiveManager;
 use App\Service\Admin\PromotionJsonDatabaseManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -15,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class FrameworksController extends AbstractController
 {
     #[Route(name: 'home', methods: ['GET'])]
-    public function index(PromotionJsonArchiveManager $archiveManager, PromotionJsonDatabaseManager $databaseManager): Response
+    public function index(PromotionJsonArchiveManager $archiveManager, PromotionJsonDatabaseManager $databaseManager, EntityManagerInterface $em): Response
     {
         $datasets = $archiveManager->listDatasets();
         $sourceDatasetNames = [];
@@ -57,6 +59,20 @@ final class FrameworksController extends AbstractController
                     'academicYear' => $reference['academicYear'],
                 ],
             ];
+        }
+
+        // Nombre de documents par promotion, et parmi eux ceux visibles dans le Résumé.
+        $documentCounts = [];
+        $rows = $em->createQueryBuilder()
+            ->select('IDENTITY(d.promotion) AS promotionId, COUNT(d.id) AS total, SUM(CASE WHEN d.visible = true THEN 1 ELSE 0 END) AS visible')
+            ->from(PromotionDocument::class, 'd')
+            ->groupBy('d.promotion')
+            ->getQuery()->getArrayResult();
+        foreach ($rows as $row) {
+            $documentCounts[(int) $row['promotionId']] = ['total' => (int) $row['total'], 'visible' => (int) $row['visible']];
+        }
+        foreach ($datasets as $index => $dataset) {
+            $datasets[$index]['documents'] = $dataset['promotionId'] ? ($documentCounts[(int) $dataset['promotionId']] ?? ['total' => 0, 'visible' => 0]) : null;
         }
 
         usort($datasets, static fn (array $left, array $right): int => strcmp((string) $left['name'], (string) $right['name']));

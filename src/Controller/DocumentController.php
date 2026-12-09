@@ -18,7 +18,14 @@ final class DocumentController extends AbstractController
         if (!$document || (!$document->visible && !$this->isGranted('ROLE_ADMIN'))) throw $this->createNotFoundException();
         $path = $storage->path($document->filename);
         if (!is_file($path)) throw $this->createNotFoundException('Fichier introuvable.');
-        $response = $this->file($path, $document->originalName, ResponseHeaderBag::DISPOSITION_ATTACHMENT);
+        $inline = $document->opensInBrowser();
+        $response = $this->file($path, $document->originalName, $inline ? ResponseHeaderBag::DISPOSITION_INLINE : ResponseHeaderBag::DISPOSITION_ATTACHMENT);
+        if ($document->extension() === 'html') {
+            // Page déposée par un administrateur, affichée sur le domaine du site : le bac à sable la place
+            // dans une origine isolée. Ses scripts fonctionnent, mais sans accès aux cookies ni à la session.
+            $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
+            $response->headers->set('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals');
+        }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Cache-Control', 'private, no-store');
         return $response;

@@ -34,10 +34,10 @@
 
                 {% if documents is not empty %}
                 <section class="app-section bg-alt centered">
-                    <h2>Téléchargements</h2>
+                    <h2>Documents</h2>
                     <div class="app-grid mt-2">
                         {% for document in documents %}
-                            <a href="{{ path('app_document_download', {id: document.id}) }}" class="app-button download">{{ document.label }}</a>
+                            <a href="{{ path('app_document_download', {id: document.id}) }}" class="app-button download"{% if document.opensInBrowser %} target="_blank" rel="noopener" title="S’ouvre dans un nouvel onglet"{% endif %}>{{ document.label }}</a>
                         {% endfor %}
                     </div>
                 </section>

@@ -13,6 +13,11 @@ Pour une mise en production manuelle avec Docker Compose, voir :
 documentation/mep-manuelle.md
 ```
 
+Pour une installation locale avec Docker Desktop, sans PHP sur le poste :
+
+- Windows : `documentation/installation-locale-windows.md` (script `scripts/install-local.ps1`)
+- Mac : `documentation/installation-locale-mac.md` (script `scripts/install-local.sh`)
+
 Par defaut, le projet pointe vers :
 
 ```dotenv
